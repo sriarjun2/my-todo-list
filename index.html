@@ -1,0 +1,422 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Productivity Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="container">
+
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="brand">
+                <div class="brand-icon">✓</div>
+                <div>
+                    <p class="eyebrow">PERSONAL PRODUCTIVITY</p>
+                    <h1>My Workspace</h1>
+                    <p class="subtitle">Plan better. Focus deeper. Achieve more.</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <span id="notificationStatus" class="notification-status">Notifications not enabled</span>
+                <button id="enableNotificationsBtn" class="secondary-btn">Enable Notifications</button>
+            </div>
+        </header>
+
+        <!-- NAVIGATION -->
+        <nav class="main-nav" aria-label="Main navigation">
+            <a href="#dashboard">Overview</a>
+            <a href="#tasks">My Tasks</a>
+            <a href="#focus">Focus</a>
+            <a href="#analytics">Analytics</a>
+            <a href="#tools">Tools</a>
+        </nav>
+
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="dashboard-section">
+            <div class="welcome-row">
+                <div>
+                    <p class="eyebrow">YOUR DASHBOARD</p>
+                    <h2>Today's Overview</h2>
+                    <p class="muted">A little progress every day adds up.</p>
+                </div>
+                <a href="#taskForm" class="quick-add-link">+ Create a task</a>
+            </div>
+
+            <div class="stats-grid">
+                <article class="stat-card">
+                    <span>Total Tasks</span>
+                    <strong id="totalTasks">0</strong>
+                    <small>All your tasks</small>
+                </article>
+                <article class="stat-card">
+                    <span>Completed</span>
+                    <strong id="completedTasks">0</strong>
+                    <small>Tasks finished</small>
+                </article>
+                <article class="stat-card">
+                    <span>Pending</span>
+                    <strong id="pendingTasks">0</strong>
+                    <small>Still in progress</small>
+                </article>
+                <article class="stat-card highlight-stat">
+                    <span>Progress</span>
+                    <strong id="progressPercent">0%</strong>
+                    <small>Your completion rate</small>
+                </article>
+            </div>
+
+            <section class="panel overview-panel">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">DAILY ACTIVITY</p>
+                        <h3>Today's Progress</h3>
+                    </div>
+                </div>
+                <div class="progress-track">
+                    <div id="progressBar" class="progress-fill"></div>
+                </div>
+                <div id="todayOverview" class="overview-grid"></div>
+            </section>
+
+            <div class="dashboard-grid">
+                <section class="panel">
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">NEEDS ATTENTION</p>
+                            <h3>Overdue Tasks</h3>
+                        </div>
+                    </div>
+                    <div id="overdueTasks" class="mini-task-list"></div>
+                </section>
+
+                <section class="panel">
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">COMING UP</p>
+                            <h3>Upcoming Tasks</h3>
+                        </div>
+                    </div>
+                    <div id="upcomingTasks" class="mini-task-list"></div>
+                </section>
+            </div>
+        </section>
+
+        <!-- TASK MANAGEMENT -->
+        <section id="tasks" class="content-section">
+            <div class="section-title">
+                <div>
+                    <p class="eyebrow">STAY ORGANIZED</p>
+                    <h2>My Tasks</h2>
+                    <p class="muted">Create, organise and track your daily activities.</p>
+                </div>
+            </div>
+
+            <!-- ADD TASK -->
+            <section class="panel task-creator">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">NEW ACTIVITY</p>
+                        <h3>Create a Task</h3>
+                    </div>
+                    <span class="section-icon">＋</span>
+                </div>
+
+                <form id="taskForm">
+                    <div class="form-grid">
+                        <div class="field full-width">
+                            <label for="taskInput">Task Name</label>
+                            <input id="taskInput" type="text" placeholder="What would you like to accomplish?" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="priorityInput">Priority</label>
+                            <select id="priorityInput">
+                                <option>Medium</option>
+                                <option>High</option>
+                                <option>Low</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="categoryInput">Category</label>
+                            <select id="categoryInput">
+                                <option>Study</option>
+                                <option>Work</option>
+                                <option>Personal</option>
+                                <option>Health</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="recurrenceInput">Repeat Schedule</label>
+                            <select id="recurrenceInput">
+                                <option>One-time</option>
+                                <option>Daily</option>
+                                <option>Weekly</option>
+                                <option>Monthly</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="startDateInput">Start Date</label>
+                            <input id="startDateInput" type="date">
+                        </div>
+
+                        <div class="field">
+                            <label for="endDateInput">End Date (Optional)</label>
+                            <input id="endDateInput" type="date">
+                        </div>
+
+                        <div class="field">
+                            <label for="reminderInput">Reminder Time (Optional)</label>
+                            <input id="reminderInput" type="time">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="primary-btn add-task-btn">+ Add Task</button>
+                </form>
+            </section>
+
+            <!-- TASK LIST -->
+            <section class="panel task-manager">
+                <div class="section-heading task-heading">
+                    <div>
+                        <p class="eyebrow">YOUR ACTIVITY</p>
+                        <h3>Manage Tasks</h3>
+                    </div>
+                    <button id="clearCompletedBtn" class="danger-outline-btn">Clear Completed One-time Tasks</button>
+                </div>
+
+                <div class="view-buttons">
+                    <button class="view-btn active" data-view="all">All</button>
+                    <button class="view-btn" data-view="today">Today</button>
+                    <button class="view-btn" data-view="upcoming">Upcoming</button>
+                    <button class="view-btn" data-view="overdue">Overdue</button>
+                </div>
+
+                <div class="filters">
+                    <input id="searchInput" type="search" placeholder="Search your tasks...">
+
+                    <select id="filterCategory">
+                        <option value="all">All Categories</option>
+                        <option>Study</option>
+                        <option>Work</option>
+                        <option>Personal</option>
+                        <option>Health</option>
+                        <option>Other</option>
+                    </select>
+
+                    <select id="filterStatus">
+                        <option value="all">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="completed">Completed</option>
+                    </select>
+
+                    <select id="sortTasks">
+                        <option value="recent">Recently Added</option>
+                        <option value="priority">Priority: High to Low</option>
+                        <option value="due">Due Date: Earliest</option>
+                        <option value="name">Name: A-Z</option>
+                    </select>
+                </div>
+
+                <div id="taskList" class="task-list"></div>
+            </section>
+        </section>
+
+        <!-- FOCUS TIMER -->
+        <section id="focus" class="content-section">
+            <div class="section-title">
+                <div>
+                    <p class="eyebrow">DEEP WORK</p>
+                    <h2>Focus Centre</h2>
+                    <p class="muted">Give your attention to one thing at a time.</p>
+                </div>
+            </div>
+
+            <section class="panel focus-panel">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">POMODORO TECHNIQUE</p>
+                        <h3>Focus Timer</h3>
+                        <p class="muted">Work with intention. Rest and recharge.</p>
+                    </div>
+                    <span class="focus-status" id="timerStatus">Ready to focus</span>
+                </div>
+
+                <div class="timer-modes">
+                    <button class="mode-btn active" data-mode="focus">Focus · 25 min</button>
+                    <button class="mode-btn" data-mode="short">Short Break · 5 min</button>
+                    <button class="mode-btn" data-mode="long">Long Break · 15 min</button>
+                </div>
+
+                <div class="timer-display-wrap">
+                    <div class="timer-ring" id="timerRing">
+                        <div class="timer-inner">
+                            <span id="timerModeLabel">FOCUS SESSION</span>
+                            <strong id="timerDisplay">25:00</strong>
+                            <span id="timerSubLabel">Ready when you are</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="focus-task-picker">
+                    <label for="focusTaskSelect">Current focus task</label>
+                    <select id="focusTaskSelect">
+                        <option value="">No specific task</option>
+                    </select>
+                </div>
+
+                <div class="timer-controls">
+                    <button id="startPauseBtn" class="primary-btn">Start Focus</button>
+                    <button id="resetTimerBtn" class="secondary-btn">Reset</button>
+                    <button id="skipTimerBtn" class="secondary-btn">Skip</button>
+                </div>
+
+                <div class="focus-summary">
+                    <div class="focus-summary-card">
+                        <span>Focus sessions today</span>
+                        <strong id="focusSessionsToday">0</strong>
+                    </div>
+                    <div class="focus-summary-card">
+                        <span>Focus time today</span>
+                        <strong id="focusMinutesToday">0 min</strong>
+                    </div>
+                    <div class="focus-summary-card">
+                        <span>Sessions until long break</span>
+                        <strong id="sessionsUntilLongBreak">4</strong>
+                    </div>
+                </div>
+
+                <p class="timer-note">
+                    Complete four focus sessions to unlock a longer break.
+                    Keep this browser tab open while the timer is running.
+                </p>
+            </section>
+        </section>
+
+        <!-- ANALYTICS -->
+        <section id="analytics" class="content-section">
+            <div class="section-title">
+                <div>
+                    <p class="eyebrow">MEASURE YOUR GROWTH</p>
+                    <h2>Productivity Analytics</h2>
+                    <p class="muted">Understand your progress and consistency.</p>
+                </div>
+            </div>
+
+            <section class="panel">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">PERFORMANCE REPORT</p>
+                        <h3>Your Productivity</h3>
+                    </div>
+                    <select id="analyticsPeriod" class="compact-select">
+                        <option value="daily">Daily</option>
+                        <option value="weekly">Weekly</option>
+                        <option value="monthly">Monthly</option>
+                    </select>
+                </div>
+
+                <div class="analytics-stats">
+                    <div><span>Completed</span><strong id="analyticsCompleted">0</strong></div>
+                    <div><span>Pending</span><strong id="analyticsPending">0</strong></div>
+                    <div><span>Completion Rate</span><strong id="analyticsRate">0%</strong></div>
+                    <div><span>Current Streak</span><strong id="currentStreak">0 days</strong></div>
+                </div>
+
+                <h3 id="chartHeading">Daily Productivity</h3>
+                <div id="productivityChart" class="productivity-chart"></div>
+
+                <div class="insights-grid">
+                    <div class="insight-card">
+                        <span>Most Productive Day</span>
+                        <strong id="mostProductiveDay">—</strong>
+                    </div>
+                    <div class="insight-card">
+                        <span>Best Category</span>
+                        <strong id="bestCategory">—</strong>
+                    </div>
+                </div>
+
+                <div id="analyticsCategories" class="category-performance"></div>
+            </section>
+
+            <section class="panel">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">ACTIVITY BREAKDOWN</p>
+                        <h3>Category Statistics</h3>
+                    </div>
+                </div>
+                <div id="categoryStats" class="category-stats"></div>
+            </section>
+        </section>
+
+        <!-- TOOLS -->
+        <section id="tools" class="content-section">
+            <div class="section-title">
+                <div>
+                    <p class="eyebrow">ADDITIONAL TOOLS</p>
+                    <h2>Workspace Tools</h2>
+                    <p class="muted">Calendar, notifications and data management.</p>
+                </div>
+            </div>
+
+            <section class="panel">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">PLAN AHEAD</p>
+                        <h3>Calendar</h3>
+                    </div>
+                    <button id="toggleCalendarBtn" class="secondary-btn">Show Calendar</button>
+                </div>
+
+                <div id="calendarSection" hidden>
+                    <div class="calendar-header">
+                        <button id="prevMonth" class="secondary-btn">←</button>
+                        <h3 id="calendarMonth"></h3>
+                        <button id="nextMonth" class="secondary-btn">→</button>
+                    </div>
+
+                    <div class="calendar-weekdays">
+                        <span>Sun</span><span>Mon</span><span>Tue</span>
+                        <span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                    </div>
+
+                    <div id="calendarGrid" class="calendar-grid"></div>
+                    <div id="selectedDateTasks" class="selected-date-tasks"></div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">KEEP YOUR DATA SAFE</p>
+                        <h3>Backup & Restore</h3>
+                    </div>
+                    <span class="section-icon">↗</span>
+                </div>
+                <p class="muted">Save a copy of your tasks and restore your data whenever needed.</p>
+                <div class="backup-actions">
+                    <button id="exportBackupBtn" class="secondary-btn">Export Backup</button>
+                    <button id="importBackupBtn" class="secondary-btn">Import Backup</button>
+                    <input id="backupFileInput" type="file" accept=".json,application/json" hidden>
+                </div>
+            </section>
+        </section>
+
+        <footer>
+            <p>Stay consistent. Small steps create big results.</p>
+            <span>MY WORKSPACE · PERSONAL PRODUCTIVITY</span>
+        </footer>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
