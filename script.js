@@ -1,4 +1,3 @@
-
 // ==========================================
 // 1. ELEMENTS AND APPLICATION DATA
 // ==========================================
@@ -6,7 +5,6 @@
 const $ = (id) => document.getElementById(id);
 
 const STORAGE_KEY = "todoTasks";
-const POMODORO_KEY = "pomodoroData";
 
 let tasks = [];
 let currentView = "all";
@@ -18,29 +16,6 @@ const categories = ["Study", "Work", "Personal", "Health", "Other"];
 const taskForm = $("taskForm");
 const taskInput = $("taskInput");
 const taskList = $("taskList");
-
-let FOCUS_DURATIONS = {
-    focus: 25 * 60,
-    short: 5 * 60,
-    long: 15 * 60
-};
-
-const MODE_LABELS = {
-    focus: "FOCUS SESSION",
-    short: "SHORT BREAK",
-    long: "LONG BREAK"
-};
-
-let pomodoro = {
-    mode: "focus",
-    remaining: FOCUS_DURATIONS.focus,
-    endTime: null,
-    running: false,
-    completedFocusSessions: 0,
-    history: []
-};
-
-let timerInterval = null;
 
 
 // ==========================================
@@ -1002,18 +977,9 @@ function renderSelectedDateTasks() {
 $("exportBackupBtn").addEventListener("click", () => {
     const backup = {
         app: "Modern Dark Premium To-Do List",
-        version: 3,
+        version: 4,
         exportedAt: new Date().toISOString(),
-        tasks,
-        pomodoroData: {
-            history: pomodoro.history,
-            completedFocusSessions: pomodoro.completedFocusSessions,
-            durations: {
-                focus: FOCUS_DURATIONS.focus / 60,
-                short: FOCUS_DURATIONS.short / 60,
-                long: FOCUS_DURATIONS.long / 60
-            }
-        }
+        tasks
     };
 
     const blob = new Blob(
@@ -1083,33 +1049,6 @@ $("backupFileInput").addEventListener("change", async (event) => {
             createdAt: task.createdAt || new Date().toISOString()
         }));
 
-        if (backup.pomodoroData) {
-            pomodoro.history = Array.isArray(backup.pomodoroData.history)
-                ? backup.pomodoroData.history : [];
-
-            pomodoro.completedFocusSessions =
-                Number(backup.pomodoroData.completedFocusSessions) || 0;
-
-            if (backup.pomodoroData.durations) {
-                FOCUS_DURATIONS = {
-                    focus: validDuration(
-                        backup.pomodoroData.durations.focus, 25
-                    ) * 60,
-                    short: validDuration(
-                        backup.pomodoroData.durations.short, 5
-                    ) * 60,
-                    long: validDuration(
-                        backup.pomodoroData.durations.long, 15
-                    ) * 60
-                };
-            }
-
-            savePomodoro();
-            loadTimerSettingsIntoInputs();
-            updateTimerModeLabels();
-            resetTimer();
-        }
-
         saveTasks();
         refresh();
 
@@ -1158,442 +1097,7 @@ document.addEventListener("click", async () => {
 
 
 // ==========================================
-// 13. POMODORO DATA STORAGE
-// ==========================================
-
-function validDuration(value, fallback) {
-    const number = Number(value);
-
-    if (!Number.isInteger(number) || number < 1 || number > 180) {
-        return fallback;
-    }
-
-    return number;
-}
-
-function loadPomodoro() {
-    try {
-        const saved = JSON.parse(
-            localStorage.getItem(POMODORO_KEY) || "{}"
-        );
-
-        pomodoro.history = Array.isArray(saved.history)
-            ? saved.history
-            : [];
-
-        pomodoro.completedFocusSessions =
-            Number(saved.completedFocusSessions) || 0;
-
-        if (saved.durations) {
-            FOCUS_DURATIONS = {
-                focus: validDuration(saved.durations.focus, 25) * 60,
-                short: validDuration(saved.durations.short, 5) * 60,
-                long: validDuration(saved.durations.long, 15) * 60
-            };
-        }
-
-    } catch (error) {
-        pomodoro.history = [];
-        pomodoro.completedFocusSessions = 0;
-    }
-
-    pomodoro.mode = "focus";
-    pomodoro.running = false;
-    pomodoro.endTime = null;
-    pomodoro.remaining = FOCUS_DURATIONS.focus;
-}
-
-function savePomodoro() {
-    localStorage.setItem(POMODORO_KEY, JSON.stringify({
-        history: pomodoro.history,
-        completedFocusSessions: pomodoro.completedFocusSessions,
-
-        durations: {
-            focus: FOCUS_DURATIONS.focus / 60,
-            short: FOCUS_DURATIONS.short / 60,
-            long: FOCUS_DURATIONS.long / 60
-        }
-    }));
-}
-
-function getTodayFocusSessions() {
-    return pomodoro.history.filter(session =>
-        session.date === todayString()
-    );
-}
-
-function getTodayFocusMinutes() {
-    return getTodayFocusSessions().reduce(
-        (total, session) => total + session.minutes,
-        0
-    );
-}
-
-
-// ==========================================
-// 14. CUSTOMIZABLE TIMER SETTINGS
-// ==========================================
-
-function updateTimerModeLabels() {
-    document.querySelector('[data-mode="focus"]').textContent =
-        `Focus · ${FOCUS_DURATIONS.focus / 60} min`;
-
-    document.querySelector('[data-mode="short"]').textContent =
-        `Short Break · ${FOCUS_DURATIONS.short / 60} min`;
-
-    document.querySelector('[data-mode="long"]').textContent =
-        `Long Break · ${FOCUS_DURATIONS.long / 60} min`;
-}
-
-function loadTimerSettingsIntoInputs() {
-    $("focusDurationInput").value = FOCUS_DURATIONS.focus / 60;
-    $("shortDurationInput").value = FOCUS_DURATIONS.short / 60;
-    $("longDurationInput").value = FOCUS_DURATIONS.long / 60;
-}
-
-$("saveTimerSettingsBtn").addEventListener("click", () => {
-    const focus = Number($("focusDurationInput").value);
-    const short = Number($("shortDurationInput").value);
-    const long = Number($("longDurationInput").value);
-
-    if (
-        !Number.isInteger(focus) ||
-        focus < 1 ||
-        focus > 180
-    ) {
-        alert("Focus duration must be between 1 and 180 minutes.");
-        return;
-    }
-
-    if (
-        !Number.isInteger(short) ||
-        short < 1 ||
-        short > 60
-    ) {
-        alert("Short break must be between 1 and 60 minutes.");
-        return;
-    }
-
-    if (
-        !Number.isInteger(long) ||
-        long < 1 ||
-        long > 60
-    ) {
-        alert("Long break must be between 1 and 60 minutes.");
-        return;
-    }
-
-    // Stop the timer before changing its duration.
-    pauseTimer();
-
-    FOCUS_DURATIONS = {
-        focus: focus * 60,
-        short: short * 60,
-        long: long * 60
-    };
-
-    // Reset the selected mode to its new duration.
-    pomodoro.remaining = FOCUS_DURATIONS[pomodoro.mode];
-
-    savePomodoro();
-    updateTimerModeLabels();
-    updateTimerDisplay();
-
-    $("timerSettingsMessage").textContent =
-        "Your timer settings have been saved successfully!";
-
-    $("timerSettingsMessage").style.color = "var(--green)";
-});
-
-
-// ==========================================
-// 15. POMODORO TASK SELECTOR
-// ==========================================
-
-function renderFocusTaskOptions() {
-    const select = $("focusTaskSelect");
-    const selectedValue = select.value;
-
-    const options = tasks.map(task => `
-        <option value="${escapeHTML(task.id)}">
-            ${escapeHTML(task.name)}
-        </option>
-    `).join("");
-
-    select.innerHTML = `
-        <option value="">No specific task</option>
-        ${options}
-    `;
-
-    if (tasks.some(task => String(task.id) === selectedValue)) {
-        select.value = selectedValue;
-    }
-}
-
-
-// ==========================================
-// 16. POMODORO TIMER DISPLAY
-// ==========================================
-
-function formatTime(seconds) {
-    const minutes = Math.floor(seconds / 60);
-    const remainingSeconds = seconds % 60;
-
-    return `${String(minutes).padStart(2, "0")}:${String(remainingSeconds).padStart(2, "0")}`;
-}
-
-function updateTimerDisplay() {
-    const duration = FOCUS_DURATIONS[pomodoro.mode];
-    const remaining = Math.max(0, pomodoro.remaining);
-
-    const progress = duration
-        ? 1 - remaining / duration
-        : 0;
-
-    $("timerDisplay").textContent = formatTime(remaining);
-    $("timerModeLabel").textContent = MODE_LABELS[pomodoro.mode];
-
-    $("timerSubLabel").textContent = pomodoro.running
-        ? "Stay focused. You've got this!"
-        : pomodoro.remaining === duration
-            ? "Ready when you are"
-            : "Timer paused";
-
-    $("timerRing").style.background =
-        `conic-gradient(var(--green) ${progress * 360}deg, var(--panel-light) 0deg)`;
-
-    $("timerStatus").textContent = pomodoro.running
-        ? "Timer running"
-        : "Ready to focus";
-
-    $("startPauseBtn").textContent = pomodoro.running
-        ? "Pause"
-        : pomodoro.remaining === duration
-            ? "Start " + (pomodoro.mode === "focus" ? "Focus" : "Break")
-            : "Resume";
-
-    $("startPauseBtn").disabled = false;
-
-    document.querySelectorAll(".mode-btn").forEach(button => {
-        button.classList.toggle(
-            "active",
-            button.dataset.mode === pomodoro.mode
-        );
-    });
-}
-
-function stopTimerInterval() {
-    if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-    }
-}
-
-
-// ==========================================
-// 17. POMODORO START, PAUSE AND RESET
-// ==========================================
-
-async function startTimer() {
-    if (pomodoro.running) return;
-
-    await requestNotificationPermission();
-
-    pomodoro.running = true;
-    pomodoro.endTime = Date.now() + pomodoro.remaining * 1000;
-
-    $("timerStatus").textContent = "Timer running";
-
-    updateTimerDisplay();
-
-    stopTimerInterval();
-
-    timerInterval = setInterval(() => {
-        const millisecondsLeft = pomodoro.endTime - Date.now();
-
-        pomodoro.remaining = Math.max(
-            0,
-            Math.ceil(millisecondsLeft / 1000)
-        );
-
-        updateTimerDisplay();
-
-        if (millisecondsLeft <= 0) {
-            completeTimerSession();
-        }
-    }, 250);
-}
-
-function pauseTimer() {
-    if (!pomodoro.running) return;
-
-    pomodoro.remaining = Math.max(
-        0,
-        Math.ceil((pomodoro.endTime - Date.now()) / 1000)
-    );
-
-    pomodoro.running = false;
-    pomodoro.endTime = null;
-
-    stopTimerInterval();
-    updateTimerDisplay();
-}
-
-function resetTimer() {
-    pauseTimer();
-
-    pomodoro.remaining = FOCUS_DURATIONS[pomodoro.mode];
-
-    updateTimerDisplay();
-}
-
-$("startPauseBtn").addEventListener("click", () => {
-    if (pomodoro.running) {
-        pauseTimer();
-    } else {
-        startTimer();
-    }
-});
-
-$("resetTimerBtn").addEventListener("click", resetTimer);
-
-
-// ==========================================
-// 18. POMODORO MODE SELECTION
-// ==========================================
-
-function setTimerMode(mode) {
-    if (!Object.prototype.hasOwnProperty.call(FOCUS_DURATIONS, mode)) {
-        return;
-    }
-
-    pauseTimer();
-
-    pomodoro.mode = mode;
-    pomodoro.remaining = FOCUS_DURATIONS[mode];
-
-    updateTimerDisplay();
-}
-
-document.querySelectorAll(".mode-btn").forEach(button => {
-    button.addEventListener("click", () => {
-        setTimerMode(button.dataset.mode);
-    });
-});
-
-
-// ==========================================
-// 19. COMPLETE FOCUS SESSION
-// ==========================================
-
-function completeTimerSession() {
-    stopTimerInterval();
-
-    const finishedMode = pomodoro.mode;
-
-    pomodoro.running = false;
-    pomodoro.endTime = null;
-    pomodoro.remaining = 0;
-
-    if (finishedMode === "focus") {
-        const selectedTaskId = $("focusTaskSelect").value;
-
-        const actualFocusMinutes = FOCUS_DURATIONS.focus / 60;
-
-        pomodoro.history.push({
-            date: todayString(),
-            taskId: selectedTaskId || null,
-            minutes: actualFocusMinutes,
-            completedAt: new Date().toISOString()
-        });
-
-        pomodoro.completedFocusSessions++;
-
-        savePomodoro();
-
-        sendNotification(
-            "Focus session completed!",
-            "Great work! Time to take a break."
-        );
-
-        if (pomodoro.completedFocusSessions % 4 === 0) {
-            pomodoro.mode = "long";
-        } else {
-            pomodoro.mode = "short";
-        }
-
-    } else {
-        sendNotification(
-            "Break completed!",
-            "You're refreshed. Ready for another focus session?"
-        );
-
-        if (finishedMode === "long") {
-            pomodoro.completedFocusSessions = 0;
-            savePomodoro();
-        }
-
-        pomodoro.mode = "focus";
-    }
-
-    pomodoro.remaining = FOCUS_DURATIONS[pomodoro.mode];
-
-    renderFocusStats();
-    updateTimerDisplay();
-
-    $("timerSubLabel").textContent =
-        finishedMode === "focus"
-            ? "Focus session complete!"
-            : "Break complete!";
-}
-
-$("skipTimerBtn").addEventListener("click", () => {
-    if (!confirm("Skip this timer session? It will not be counted as completed.")) {
-        return;
-    }
-
-    pauseTimer();
-
-    if (pomodoro.mode === "focus") {
-        pomodoro.mode = "short";
-    } else {
-        pomodoro.mode = "focus";
-    }
-
-    pomodoro.remaining = FOCUS_DURATIONS[pomodoro.mode];
-
-    updateTimerDisplay();
-});
-
-
-// ==========================================
-// 20. POMODORO DAILY STATISTICS
-// ==========================================
-
-function renderFocusStats() {
-    const sessions = getTodayFocusSessions();
-
-    $("focusSessionsToday").textContent = sessions.length;
-
-    $("focusMinutesToday").textContent =
-        `${getTodayFocusMinutes()} min`;
-
-    const completedInCycle = pomodoro.completedFocusSessions % 4;
-
-    const remaining = completedInCycle === 0
-        ? 4
-        : 4 - completedInCycle;
-
-    $("sessionsUntilLongBreak").textContent = remaining;
-}
-
-$("focusTaskSelect").addEventListener("change", () => {
-    // The selected task is associated with the next focus session.
-});
-
-
-// ==========================================
-// 21. REFRESH THE APPLICATION
+// 13. REFRESH THE APPLICATION
 // ==========================================
 
 function refresh() {
@@ -1605,21 +1109,14 @@ function refresh() {
     renderTasks();
     renderAnalytics();
     renderCalendar();
-    renderFocusTaskOptions();
-    renderFocusStats();
 }
 
 
 // ==========================================
-// 22. INITIALIZE APPLICATION
+// 14. INITIALIZE APPLICATION
 // ==========================================
 
 tasks = loadTasks();
-loadPomodoro();
 
 saveTasks();
 refresh();
-
-loadTimerSettingsIntoInputs();
-updateTimerModeLabels();
-updateTimerDisplay();
